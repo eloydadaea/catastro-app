@@ -212,7 +212,7 @@ document.getElementById('btnBuscar').addEventListener('click', async () => {
         .single();
     
     if (error || !data) {
-        mostrarAlerta('Suministro no encontrado en la base de datos.', 'warning');
+        mostrarAlerta('Este suministro ya ha sido registrado anteriormente.', 'warning');
         document.getElementById('medidor').value = '';
         document.getElementById('distrito').value = '';
         document.getElementById('direccion').value = '';
