@@ -59,6 +59,14 @@
                 </div>
             </div>
 
+            <div class="form-group">
+                <label for="numero_medidor">Buscar Número de Medidor</label>
+                <div class="search-container">
+                    <input type="text" id="numero_medidor" placeholder="Ej. 12345678">
+                    <button type="button" id="btnBuscarMedidor">Buscar</button>
+                </div>
+            </div>
+
             <!-- Campos extraídos de la BD actualizada -->
             <div class="form-group">
                 <label>Modelo Medidor</label>
@@ -78,18 +86,13 @@
 
             <div class="form-row">
                 <div class="form-group half">
-                    <label>Número de Medidor</label>
-                    <input type="text" id="numero_medidor" readonly placeholder="Autocompletado">
-                </div>
-                <div class="form-group half">
                     <label>Marca</label>
                     <input type="text" id="marca" readonly placeholder="Autocompletado">
                 </div>
-            </div>
-
-            <div class="form-group">
-                <label>Lectura del Medidor</label>
-                <input type="number" step="any" id="lectura_medidor" readonly placeholder="Autocompletado">
+                <div class="form-group half">
+                    <label>Lectura del Medidor</label>
+                    <input type="number" step="any" id="lectura_medidor" readonly placeholder="Autocompletado">
+                </div>
             </div>
 
             <div class="form-row">
