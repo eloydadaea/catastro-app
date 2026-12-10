@@ -79,7 +79,7 @@ const submotivos = {
     {"codigo": "IN7", "descripcion": "caja medidor inaccesible por tanque de agua"},
     {"codigo": "IN8", "descripcion": "caja medidor inaccesible por pared o escalera"},
     {"codigo": "IN9", "descripcion": "caja medidor inaccesible por ladrillos o piedras"},
-      {"codigo": "000", "descripcion": "caja medidor soldada"}
+    {"codigo": "000", "descripcion": "caja medidor soldada"}
   ],
   "DE17": [
     {"codigo": "CN1", "descripcion": "CNR por conexión directa prescindiendo del medidor"},
@@ -200,9 +200,29 @@ async function comprimirImagen(file, maxWidth = 1200, quality = 0.7) {
 }
 
 // ====== COMUNICACIÓN CON SUPABASE ======
-// Buscar en la nueva estructura de BD
+function autocompletarCampos(data) {
+    document.getElementById('suministro').value = data.suministro || '';
+    document.getElementById('numero_medidor').value = data.numero_medidor || 'SIN DATO';
+    document.getElementById('medidor').value = data.medidor_actual || 'SIN DATO';
+    document.getElementById('distrito').value = data.distrito || 'SIN DATO';
+    document.getElementById('direccion').value = data.direccion || 'SIN DATO';
+    document.getElementById('marca').value = data.marca || 'SIN DATO';
+    document.getElementById('lectura_medidor').value = data.lectura_medidor || '';
+}
+
+function limpiarCamposAutocompletados(mantener) {
+    if (mantener !== 'suministro') document.getElementById('suministro').value = '';
+    if (mantener !== 'numero_medidor') document.getElementById('numero_medidor').value = '';
+    document.getElementById('medidor').value = '';
+    document.getElementById('distrito').value = '';
+    document.getElementById('direccion').value = '';
+    document.getElementById('marca').value = '';
+    document.getElementById('lectura_medidor').value = '';
+}
+
+// Buscar por Suministro
 document.getElementById('btnBuscar').addEventListener('click', async () => {
-    const sum = document.getElementById('suministro').value;
+    const sum = document.getElementById('suministro').value.trim();
     if (!sum) return mostrarAlerta('Ingresa un suministro', 'warning');
 
     const { data, error } = await clienteSupabase
@@ -213,19 +233,28 @@ document.getElementById('btnBuscar').addEventListener('click', async () => {
     
     if (error || !data) {
         mostrarAlerta('Este suministro ya ha sido registrado anteriormente.', 'warning');
-        document.getElementById('medidor').value = '';
-        document.getElementById('distrito').value = '';
-        document.getElementById('direccion').value = '';
-        document.getElementById('numero_medidor').value = ''; 
-        document.getElementById('marca').value = ''; 
-        document.getElementById('lectura_medidor').value = '';
+        limpiarCamposAutocompletados('suministro');
     } else {
-        document.getElementById('medidor').value = data.medidor_actual || 'SIN DATO';
-        document.getElementById('distrito').value = data.distrito || 'SIN DATO';
-        document.getElementById('direccion').value = data.direccion || 'SIN DATO';
-        document.getElementById('numero_medidor').value = data.numero_medidor || 'SIN DATO'; 
-        document.getElementById('marca').value = data.marca || 'SIN DATO'; 
-        document.getElementById('lectura_medidor').value = data.lectura_medidor || '';
+        autocompletarCampos(data);
+    }
+});
+
+// Buscar por Número de Medidor
+document.getElementById('btnBuscarMedidor').addEventListener('click', async () => {
+    const numMed = document.getElementById('numero_medidor').value.trim();
+    if (!numMed) return mostrarAlerta('Ingresa un número de medidor', 'warning');
+
+    const { data, error } = await clienteSupabase
+        .from('suministros')
+        .select('*')
+        .ilike('numero_medidor', numMed)
+        .limit(1);
+    
+    if (error || !data || data.length === 0) {
+        mostrarAlerta('Número de medidor no encontrado o ya ha sido registrado anteriormente.', 'warning');
+        limpiarCamposAutocompletados('numero_medidor');
+    } else {
+        autocompletarCampos(data[0]);
     }
 });
 
